@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import { fetchProductById } from '@/lib/api';
+import { notFound } from 'next/navigation';
+import { ApiError, fetchProductById } from '@/lib/api';
 
 export const revalidate = 60;
 
@@ -13,7 +14,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function ProductDetailPage({ params }: { params: Params }) {
-  const product = await fetchProductById(params.id);
+  const product = await fetchProductById(params.id).catch((error: unknown) => {
+    if (error instanceof ApiError && error.status === 404) {
+      notFound();
+    }
+    throw error;
+  });
 
   return (
     <main className="mx-auto min-h-screen max-w-4xl px-6 py-16">

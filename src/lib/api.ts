@@ -61,9 +61,39 @@ export type ProductDetailResponse = Product & {
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:4000';
 
+export class ApiError extends Error {
+  status: number;
+  details: unknown;
+
+  constructor(status: number, message: string, details: unknown = null) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.details = details;
+  }
+}
+
 async function parseResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
-    throw new Error(`Failed request: ${response.status}`);
+    const raw = await response.text();
+    let details: unknown = raw;
+    let message = `Failed request: ${response.status}`;
+
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw) as { message?: string | string[] };
+        details = parsed;
+        if (Array.isArray(parsed.message)) {
+          message = parsed.message.join(', ');
+        } else if (parsed.message) {
+          message = parsed.message;
+        }
+      } catch {
+        // keep raw string as details
+      }
+    }
+
+    throw new ApiError(response.status, message, details);
   }
   return response.json() as Promise<T>;
 }
