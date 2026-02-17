@@ -19,6 +19,10 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
+function makeProductsUrl(page: number, pageSize: number) {
+  return `/products?page=${page}&pageSize=${pageSize}`;
+}
+
 export default async function ProductsPage({
   searchParams,
 }: {
@@ -54,6 +58,20 @@ export default async function ProductsPage({
       <p className="mt-2 text-slate-700">
         총 {data.total}개 · 페이지 {page}/{data.totalPages} · 현재 {data.items.length}개 표시
       </p>
+      <div className="mt-4 flex items-center gap-2 text-sm">
+        <span className="text-slate-600">페이지 크기</span>
+        {[10, 20, 50].map((size) => (
+          <Link
+            key={size}
+            href={makeProductsUrl(1, size)}
+            className={`rounded-lg border px-3 py-1.5 ${
+              pageSize === size ? 'border-teal-700 bg-teal-50 text-teal-800' : 'border-slate-300 text-slate-700'
+            }`}
+          >
+            {size}
+          </Link>
+        ))}
+      </div>
 
       <ul className="mt-8 grid gap-4">
         {data.items.map((item) => (
@@ -76,13 +94,13 @@ export default async function ProductsPage({
       <div className="mt-8 flex items-center gap-3">
         <Link
           className={`rounded-lg border px-3 py-2 text-sm ${page <= 1 ? 'pointer-events-none border-slate-200 text-slate-400' : 'border-slate-300 text-slate-700'}`}
-          href={`/products?page=${prevPage}&pageSize=${pageSize}`}
+          href={makeProductsUrl(prevPage, pageSize)}
         >
           이전
         </Link>
         <Link
           className={`rounded-lg border px-3 py-2 text-sm ${page >= data.totalPages ? 'pointer-events-none border-slate-200 text-slate-400' : 'border-slate-300 text-slate-700'}`}
-          href={`/products?page=${nextPage}&pageSize=${pageSize}`}
+          href={makeProductsUrl(nextPage, pageSize)}
         >
           다음
         </Link>
